@@ -1,0 +1,83 @@
+{% extends "repair/base.html" %}
+{% load static %}
+{% block title %}Histórico · Engine Repair Control{% endblock %}
+{% block body_class %}page-history{% endblock %}
+{% block header_title %}ENGINE REPAIR HISTORY{% endblock %}
+{% block content %}
+{{ page_config|json_script:"erc-config" }}
+<div class="history">
+  <aside class="filters" aria-label="Filtros da tabela">
+    <h2 class="filters__title">Filtros da tabela</h2>
+    <form class="filters__form" data-history-filters novalidate>
+      <div class="field-row">
+        <label for="h-date-from">Data de cadastro inicial</label>
+        <input id="h-date-from" class="input" type="date" name="dateFrom">
+        <button type="button" class="btn btn--clear" data-clear="dateFrom">LIMPAR</button>
+      </div>
+      <div class="field-row">
+        <label for="h-date-to">Data de encerramento final</label>
+        <input id="h-date-to" class="input" type="date" name="dateTo">
+        <button type="button" class="btn btn--clear" data-clear="dateTo">LIMPAR</button>
+      </div>
+      <div class="field-row">
+        <label for="h-serial">Nº de série</label>
+        <input id="h-serial" class="input" type="search" name="serial" placeholder="Ex.: MT00123" maxlength="15" autocomplete="off">
+        <button type="button" class="btn btn--clear" data-clear="serial">LIMPAR</button>
+      </div>
+      <div class="field-row field-row--multi">
+        <span class="field-row__label" id="h-types-label">Tipo</span>
+        <div class="multi" data-multi="engineTypes" role="group" aria-labelledby="h-types-label"><p class="multi__empty">Carregando…</p></div>
+        <button type="button" class="btn btn--clear" data-clear="engineTypes">LIMPAR</button>
+      </div>
+      <div class="field-row field-row--multi">
+        <span class="field-row__label" id="h-origins-label">Origem</span>
+        <div class="multi" data-multi="origins" role="group" aria-labelledby="h-origins-label"><p class="multi__empty">Carregando…</p></div>
+        <button type="button" class="btn btn--clear" data-clear="origins">LIMPAR</button>
+      </div>
+      <div class="field-row">
+        <label for="h-status">Status</label>
+        <select id="h-status" class="select" name="status"></select>
+        <button type="button" class="btn btn--clear" data-clear="status">LIMPAR</button>
+      </div>
+      <div class="field-row">
+        <label for="h-dr">Direct Run</label>
+        <select id="h-dr" class="select" name="directRun"></select>
+        <button type="button" class="btn btn--clear" data-clear="directRun">LIMPAR</button>
+      </div>
+      <p class="form-error" data-filter-error hidden role="alert"></p>
+      <button type="submit" class="btn btn--dark btn--block">APLICAR FILTROS</button>
+    </form>
+  </aside>
+
+  <section class="history__main">
+    <div class="history__head">
+      <h1 class="history__title">HISTÓRICO DE REPAROS</h1>
+      <div class="tabs" role="tablist" aria-label="Visão do histórico">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="cases">CASOS</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="events">EVENTOS</button>
+      </div>
+      <a class="btn btn--icon" data-export href="{{ page_config.exportUrl }}" title="Exportar para Excel (.xlsx)" aria-label="Exportar para Excel">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+        <span>EXPORTAR</span>
+      </a>
+    </div>
+    <div class="banner banner--error" data-history-banner hidden role="alert"></div>
+    <div class="table-wrap" data-table-wrap>
+      <table class="table" data-history-table>
+        <thead data-thead></thead>
+        <tbody data-tbody><tr><td class="table__empty">Carregando…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span class="table-foot__info" data-table-info></span>
+      <div class="pages" data-pages></div>
+    </div>
+    <div class="history__links">
+      <a class="btn btn--dark" href="{% url 'repair:panel' %}">PAINEL DE OPERAÇÕES</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'repair/js/history.js' %}" defer></script>
+{% endblock %}

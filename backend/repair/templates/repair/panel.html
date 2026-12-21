@@ -1,0 +1,90 @@
+{% extends "repair/base.html" %}
+{% load static %}
+{% block title %}Painel de operações · Engine Repair Control{% endblock %}
+{% block body_class %}page-panel{% endblock %}
+{% block content %}
+{{ page_config|json_script:"erc-config" }}
+<div class="page-head">
+  <h1 class="page-title">Painel de operações</h1>
+  <div class="page-head__actions">
+    <span class="line-chip" data-line-chip title="Última leitura da linha (simulador / chão de fábrica)">LINHA: SEM LEITURA</span>
+    <a class="btn btn--dark" href="{% url 'repair:history' %}">HISTÓRICO</a>
+  </div>
+</div>
+
+<div class="banner banner--error" data-connection-banner hidden role="alert">SEM CONEXÃO COM O BANCO · tentando novamente…</div>
+{% if not user.is_authenticated %}
+<div class="banner banner--info" role="note">
+  Modo leitura. <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Entre</a> para registrar desvios e movimentar motores.
+</div>
+{% endif %}
+
+<section class="kpis" aria-label="Indicadores do dia">
+  <article class="kpi kpi--nok">
+    <h2 class="kpi__label">MOTORES NOK</h2>
+    <p class="kpi__value" data-kpi="nok">—</p>
+    <p class="kpi__hint">Aguardando chegada à mecânica</p>
+  </article>
+  <article class="kpi kpi--repair">
+    <h2 class="kpi__label">MOTORES EM REPARO</h2>
+    <p class="kpi__value" data-kpi="inRepair">—</p>
+    <p class="kpi__hint">Reparo em execução</p>
+  </article>
+  <article class="kpi kpi--repaired">
+    <h2 class="kpi__label">MOTORES REPARADOS</h2>
+    <p class="kpi__value" data-kpi="repaired">—</p>
+    <p class="kpi__hint">Aguardando teste / liberação</p>
+  </article>
+  <button type="button" class="kpi kpi--ok kpi--button" data-open-today-ok aria-haspopup="dialog">
+    <span class="kpi__label">MOTORES OK</span>
+    <span class="kpi__value" data-kpi="okToday">—</span>
+    <span class="kpi__hint">Visitas encerradas hoje · ver lista</span>
+  </button>
+</section>
+
+<section class="toolbar" aria-label="Filtros do painel">
+  <label class="sr-only" for="filtro-serie">Buscar nº de série</label>
+  <input id="filtro-serie" class="input toolbar__search" type="search" placeholder="Buscar nº de série" maxlength="15" autocomplete="off" data-filter="search">
+  <label class="sr-only" for="filtro-tipo">Tipo de motor</label>
+  <select id="filtro-tipo" class="select" data-filter="engineType">
+    <option value="">TODOS OS TIPOS</option>
+    {% for engine_type in engine_types %}<option value="{{ engine_type }}">{{ engine_type }}</option>{% endfor %}
+  </select>
+  <label class="sr-only" for="filtro-origem">Origem</label>
+  <select id="filtro-origem" class="select" data-filter="origin">
+    <option value="">TODAS AS ORIGENS</option>
+    {% for origin in origins %}<option value="{{ origin.code }}">{{ origin.label }}</option>{% endfor %}
+  </select>
+  <span class="toolbar__count" data-case-count>— CASOS EXIBIDOS</span>
+  <div class="toolbar__actions">
+    <button type="button" class="btn btn--outline" data-action="external-repair" data-requires="operate">REPARO EXTERNO</button>
+    <button type="button" class="btn btn--primary" data-action="register-nok" data-requires="operate">CADASTRAR MOTOR NOK</button>
+  </div>
+</section>
+
+<section class="board" aria-label="Motores por status">
+  {% for column in columns %}
+  <section class="column column--{{ column.css }}" data-column="{{ column.status }}" aria-labelledby="col-{{ column.css }}">
+    <header class="column__head">
+      <h2 class="column__title" id="col-{{ column.css }}">{{ column.title }} <span class="column__count" data-column-count></span></h2>
+      <div class="pager">
+        <button type="button" class="pager__btn" data-page="prev" aria-label="Página anterior" disabled>‹</button>
+        <button type="button" class="pager__btn" data-page="next" aria-label="Próxima página" disabled>›</button>
+      </div>
+    </header>
+    <p class="column__subtitle">{{ column.subtitle }}</p>
+    <div class="column__cards" data-cards aria-live="polite">
+      <p class="column__empty">Carregando…</p>
+    </div>
+    <footer class="column__foot" data-page-label>PÁGINA 1 · ATÉ {{ page_config.pageSize }} MOTORES</footer>
+  </section>
+  {% endfor %}
+</section>
+
+<div class="dock-backdrop" data-dock-backdrop hidden></div>
+<aside class="dock" data-dock hidden aria-label="Detalhes do motor" tabindex="-1"></aside>
+<div class="modal-root" data-modal-root></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'repair/js/panel.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,275 @@
+{
+  "$comment": "Contrato de cada named query de backend/sql/queries: parâmetros aceitos e colunas devolvidas (com tipo). O runner (repair/services/queries.py) recusa parâmetro desconhecido ou faltando e confere as colunas a cada execução. Tipos com '?' aceitam NULL. 'python manage.py check_contracts' executa todas as queries contra o banco configurado.",
+  "version": 1,
+  "queries": {
+    "dashboard_summary": {
+      "description": "Contadores dos KPIs do painel (NOK, EM REPARO, AGUARDANDO TESTE, OK hoje).",
+      "params": {
+        "search": "str",
+        "engine_type": "str",
+        "origin": "str",
+        "today_start": "datetime",
+        "tomorrow_start": "datetime"
+      },
+      "columns": {
+        "NOK_COUNT": "int",
+        "IN_REPAIR_COUNT": "int",
+        "REPAIRED_COUNT": "int",
+        "OK_TODAY_COUNT": "int",
+        "OLDEST_OPEN_AT": "datetime?"
+      }
+    },
+    "open_queue": {
+      "description": "Uma página de visitas abertas de um status (cards de uma coluna).",
+      "params": {
+        "status": "str",
+        "search": "str",
+        "engine_type": "str",
+        "origin": "str",
+        "page_size": "int",
+        "offset": "int"
+      },
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENTRY_MODE": "str",
+        "CURRENT_STATUS": "str",
+        "REWORK_COUNT": "int",
+        "ENGINE_TYPE": "str?",
+        "ORIGIN": "str",
+        "OPENED_AT": "datetime",
+        "STATUS_AT": "datetime",
+        "LINE_EXIT_DUE_AT": "datetime?",
+        "LINE_TIME_LEFT_SECONDS": "int?",
+        "ROW_VERSION": "int",
+        "OCCURRENCE_SUMMARY": "str?",
+        "REPAIR_SUMMARY": "str?",
+        "LAST_REPAIR_COMPLETED_AT": "datetime?"
+      }
+    },
+    "today_ok": {
+      "description": "Visitas encerradas como OK hoje.",
+      "params": {
+        "search": "str",
+        "engine_type": "str",
+        "origin": "str",
+        "today_start": "datetime",
+        "tomorrow_start": "datetime",
+        "page_size": "int",
+        "offset": "int"
+      },
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENGINE_TYPE": "str?",
+        "ORIGIN": "str",
+        "ENTRY_MODE": "str",
+        "REWORK_COUNT": "int",
+        "DIRECT_RUN": "bool?",
+        "OK_AT": "datetime",
+        "OK_BY": "str"
+      }
+    },
+    "case_by_id": {
+      "description": "Visita completa para o dock de detalhes.",
+      "params": {
+        "case_id": "int"
+      },
+      "maxRows": 1,
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENTRY_MODE": "str",
+        "CURRENT_STATUS": "str",
+        "STATUS_AT": "datetime",
+        "ENGINE_TYPE": "str?",
+        "ORIGIN": "str",
+        "OPENED_AT": "datetime",
+        "CLOSED_AT": "datetime?",
+        "FIRST_REPAIRED_AT": "datetime?",
+        "LAST_REPAIRED_AT": "datetime?",
+        "OK_AT": "datetime?",
+        "REWORK_COUNT": "int",
+        "DIRECT_RUN": "bool?",
+        "LINE_EXIT_DUE_AT": "datetime?",
+        "LINE_TIME_LEFT_SECONDS": "int?",
+        "CREATED_BY": "str",
+        "CREATED_AT": "datetime",
+        "UPDATED_BY": "str",
+        "UPDATED_AT": "datetime",
+        "ROW_VERSION": "int",
+        "OCCURRENCE_SUMMARY": "str?",
+        "REPAIR_SUMMARY": "str?",
+        "LAST_REPAIR_COMPLETED_AT": "datetime?"
+      }
+    },
+    "case_events": {
+      "description": "Linha do tempo da visita.",
+      "params": {
+        "case_id": "int"
+      },
+      "columns": {
+        "EVENT_ID": "int",
+        "CASE_ID": "int",
+        "SEQUENCE_NUMBER": "int",
+        "EVENT_TYPE": "str",
+        "FROM_STATUS": "str?",
+        "TO_STATUS": "str?",
+        "OCCURRED_AT": "datetime",
+        "ACTOR_USERNAME": "str",
+        "ORIGIN": "str?",
+        "REASON_CODE": "str?",
+        "COMMENT": "str?",
+        "REPAIR_DESCRIPTION": "str?",
+        "REPAIR_LOCATION": "str?",
+        "DIRECT_RUN": "bool?",
+        "SOURCE_SYSTEM": "str",
+        "SOURCE_RECORD_ID": "str?"
+      }
+    },
+    "case_occurrences": {
+      "description": "Todos os desvios da visita.",
+      "params": {
+        "case_id": "int"
+      },
+      "columns": {
+        "OCCURRENCE_ID": "int",
+        "CASE_ID": "int",
+        "ORIGIN": "str",
+        "DESCRIPTION": "str",
+        "SOURCE_SYSTEM": "str",
+        "SOURCE_RECORD_ID": "str?",
+        "CREATED_BY": "str",
+        "CREATED_AT": "datetime"
+      }
+    },
+    "occurrences_for_cases": {
+      "description": "Desvios de várias visitas (cards de uma página, histórico).",
+      "params": {
+        "case_ids": "list[int]"
+      },
+      "columns": {
+        "OCCURRENCE_ID": "int",
+        "CASE_ID": "int",
+        "ORIGIN": "str",
+        "DESCRIPTION": "str",
+        "CREATED_AT": "datetime"
+      }
+    },
+    "open_case_by_serial": {
+      "description": "Visita aberta do motor, se houver.",
+      "params": {
+        "engine_serial": "str"
+      },
+      "maxRows": 1,
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENGINE_TYPE": "str?",
+        "ORIGIN": "str",
+        "CURRENT_STATUS": "str",
+        "OPENED_AT": "datetime",
+        "ROW_VERSION": "int"
+      }
+    },
+    "engine_ndr": {
+      "description": "Última conclusão de reparo com Direct Run = Não em qualquer visita do motor.",
+      "params": {
+        "engine_serial": "str"
+      },
+      "maxRows": 1,
+      "columns": {
+        "OCCURRED_AT": "datetime",
+        "VISIT_NUMBER": "int",
+        "CASE_ID": "int"
+      }
+    },
+    "case_history": {
+      "description": "Aba CASOS do histórico.",
+      "params": {
+        "serial": "str",
+        "date_from": "datetime?",
+        "date_to": "datetime?",
+        "status": "str",
+        "direct_run": "str",
+        "origins": "list[str]",
+        "engine_types": "list[str]",
+        "max_rows": "int"
+      },
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENGINE_TYPE": "str?",
+        "ORIGIN": "str",
+        "ENTRY_MODE": "str",
+        "CURRENT_STATUS": "str",
+        "DIRECT_RUN": "bool?",
+        "REWORK_COUNT": "int",
+        "REPAIR_SUMMARY": "str?",
+        "OPENED_AT": "datetime",
+        "CLOSED_AT": "datetime?"
+      }
+    },
+    "event_history": {
+      "description": "Aba EVENTOS do histórico.",
+      "params": {
+        "serial": "str",
+        "date_from": "datetime?",
+        "date_to": "datetime?",
+        "status": "str",
+        "direct_run": "str",
+        "origins": "list[str]",
+        "engine_types": "list[str]",
+        "max_rows": "int"
+      },
+      "columns": {
+        "EVENT_ID": "int",
+        "CASE_ID": "int",
+        "SEQUENCE_NUMBER": "int",
+        "ENGINE_SERIAL": "str",
+        "VISIT_NUMBER": "int",
+        "ENGINE_TYPE": "str?",
+        "EVENT_TYPE": "str",
+        "FROM_STATUS": "str?",
+        "TO_STATUS": "str?",
+        "OCCURRED_AT": "datetime",
+        "ACTOR_USERNAME": "str",
+        "ORIGIN": "str?",
+        "REASON_CODE": "str?",
+        "COMMENT": "str?",
+        "REPAIR_DESCRIPTION": "str?",
+        "REPAIR_LOCATION": "str?",
+        "DIRECT_RUN": "bool?",
+        "SOURCE_SYSTEM": "str"
+      }
+    },
+    "history_origins": {
+      "description": "Opções do filtro de origem do histórico.",
+      "params": {},
+      "columns": {
+        "OPTION_VALUE": "str"
+      }
+    },
+    "history_engine_types": {
+      "description": "Opções do filtro de tipo de motor do histórico.",
+      "params": {},
+      "columns": {
+        "OPTION_VALUE": "str"
+      }
+    },
+    "open_engines": {
+      "description": "Motores com visita aberta (integração com o chão de fábrica).",
+      "params": {},
+      "columns": {
+        "CASE_ID": "int",
+        "ENGINE_SERIAL": "str",
+        "CURRENT_STATUS": "str"
+      }
+    }
+  }
+}

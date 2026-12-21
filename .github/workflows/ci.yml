@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Django (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: erc
+          POSTGRES_USER: erc
+          POSTGRES_PASSWORD: erc-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U erc -d erc"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgres://erc:erc-ci@localhost:5432/erc' || 'sqlite:///db.sqlite3' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Dependências
+        run: pip install -r requirements-postgres.txt -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Checagens do Django
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Migrações e contratos das consultas SQL
+        run: |
+          python manage.py migrate --noinput
+          python manage.py check_contracts
+      - name: Testes
+        run: python manage.py test --verbosity 2
+
+  simulator:
+    name: Simulador de linha (Java 21)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: line-simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compilar e testar
+        run: mvn -B verify

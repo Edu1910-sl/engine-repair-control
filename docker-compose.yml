@@ -1,0 +1,76 @@
+# Sobe tudo com: docker compose up --build   ->  http://localhost:8000
+# Usuários de demonstração: mecanico / supervisor (senha em ERC_DEMO_PASSWORD, padrão demo1234).
+name: engine-repair-control
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgres://erc:${POSTGRES_PASSWORD:-erc-local}@db:5432/erc
+  DJANGO_DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-troque-esta-chave-antes-de-publicar}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+  ERC_INTEGRATION_TOKEN: ${ERC_INTEGRATION_TOKEN:-token-local-do-simulador}
+  ERC_PUBLIC_READ: ${ERC_PUBLIC_READ:-true}
+  ERC_DEMO_MODE: ${ERC_DEMO_MODE:-true}
+  ERC_DEMO_PASSWORD: ${ERC_DEMO_PASSWORD:-demo1234}
+  ERC_AUTO_ARRIVAL_MODE: ${ERC_AUTO_ARRIVAL_MODE:-ON}
+  TIME_ZONE: ${TIME_ZONE:-America/Sao_Paulo}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: erc
+      POSTGRES_USER: erc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-erc-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erc -d erc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./backend
+    image: engine-repair-control/backend
+    environment: *backend-env
+    # Migra, cria os dados fictícios só na primeira subida e inicia o servidor.
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_demo --if-empty &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile -"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Chegada automática à mecânica (antigo Gateway Timer): um ciclo por minuto.
+  scheduler:
+    build: ./backend
+    image: engine-repair-control/backend
+    environment: *backend-env
+    command: python manage.py run_auto_arrival --loop --interval 60
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # Chão de fábrica simulado (Java): publica takt/fila da linha e envia desvios.
+  simulator:
+    build: ./line-simulator
+    environment:
+      ERC_BASE_URL: http://web:8000
+      ERC_INTEGRATION_TOKEN: ${ERC_INTEGRATION_TOKEN:-token-local-do-simulador}
+      SIM_INTERVAL_SECONDS: "5"
+      SIM_DEVIATION_RATE: "0.08"
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pgdata:

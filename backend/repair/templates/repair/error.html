@@ -1,0 +1,9 @@
+{% extends "repair/base.html" %}
+{% block title %}{{ title }} · Engine Repair Control{% endblock %}
+{% block content %}
+<div class="error-page">
+  <h1 class="page-title">{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn btn--dark" href="{% url 'repair:panel' %}">VOLTAR AO PAINEL</a></p>
+</div>
+{% endblock %}

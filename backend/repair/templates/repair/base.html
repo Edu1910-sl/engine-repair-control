@@ -1,0 +1,46 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Engine Repair Control{% endblock %}</title>
+  <link rel="icon" href="{% static 'repair/img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'repair/css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <a class="topbar__title" href="{% url 'repair:panel' %}">{% block header_title %}ENGINE REPAIR CONTROL{% endblock %}</a>
+      <span class="topbar__subtitle">| {{ erc_plant_subtitle }}</span>
+    </div>
+    <div class="topbar__right">
+      <span class="live" data-live-indicator title="Atualização automática">
+        <span class="live__dot" aria-hidden="true"></span>
+        <span class="live__text" data-live-text>DADOS AO VIVO · ATUALIZA 30 S</span>
+      </span>
+      <time class="topbar__clock" data-clock>--/--/---- --:--:--</time>
+      <nav class="topbar__nav" aria-label="Navegação principal">
+        <a class="btn btn--ghost{% if request.resolver_match.url_name == 'panel' %} is-current{% endif %}" href="{% url 'repair:panel' %}">PAINEL</a>
+        <a class="btn btn--ghost{% if request.resolver_match.url_name == 'history' %} is-current{% endif %}" href="{% url 'repair:history' %}">HISTÓRICO</a>
+      </nav>
+      {% if user.is_authenticated %}
+        <form class="topbar__user" method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <span class="topbar__username" title="Usuário logado">{{ user.get_username }}</span>
+          <button class="btn btn--ghost" type="submit">SAIR</button>
+        </form>
+      {% else %}
+        <a class="btn btn--ghost" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">ENTRAR</a>
+      {% endif %}
+    </div>
+  </header>
+  <main class="page" id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+  <div class="toast-root" data-toast-root aria-live="polite" aria-atomic="false"></div>
+  <script src="{% static 'repair/js/common.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

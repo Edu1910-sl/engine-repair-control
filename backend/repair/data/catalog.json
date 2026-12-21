@@ -1,0 +1,105 @@
+{
+  "plant": {
+    "name": "Montagem de Motores",
+    "headerSubtitle": "MONTAGEM DE MOTORES"
+  },
+  "workWindow": {
+    "start": "06:00",
+    "end": "23:00",
+    "comment": "Janela útil diária usada nas previsões por estações e por tempo fixo."
+  },
+  "engineTypes": [
+    "1.0 3CIL",
+    "1.0 TURBO",
+    "1.3 FLEX",
+    "1.6 FLEX",
+    "2.0 TURBO",
+    "2.0 HÍBRIDO",
+    "3.0 V6"
+  ],
+  "repairLocations": [
+    "MECÂNICA CENTRAL",
+    "OFICINA EXTERNA",
+    "FORNECEDOR",
+    "LABORATÓRIO"
+  ],
+  "lines": {
+    "BASE": {"label": "Linha base (bloco e cabeçote)"},
+    "FINAL": {"label": "Linha de montagem final"}
+  },
+  "origins": [
+    {
+      "code": "QG1",
+      "label": "QG1 · BLOCO",
+      "prediction": {"mode": "STATIONS", "line": "BASE", "stations": 18}
+    },
+    {
+      "code": "QG2",
+      "label": "QG2 · CABEÇOTE",
+      "prediction": {"mode": "STATIONS", "line": "BASE", "stations": 9}
+    },
+    {
+      "code": "FINAL",
+      "label": "MONTAGEM FINAL",
+      "prediction": {"mode": "TIMER", "line": "FINAL", "extraSeconds": 120, "maxTimeLeftSeconds": 3600}
+    },
+    {
+      "code": "TESTE_FRIO",
+      "label": "TESTE A FRIO",
+      "prediction": {"mode": "FIXED", "seconds": 300}
+    },
+    {
+      "code": "TESTE_QUENTE",
+      "label": "TESTE A QUENTE",
+      "prediction": {"mode": "FIXED", "seconds": 360}
+    },
+    {
+      "code": "AUDITORIA",
+      "label": "AUDITORIA DE PRODUTO",
+      "prediction": {"mode": "FIXED", "seconds": 480}
+    },
+    {
+      "code": "POS_VENDA",
+      "label": "PÓS-VENDA",
+      "entryMode": "AFTER_SALES",
+      "prediction": {"mode": "FIXED", "seconds": 600}
+    },
+    {
+      "code": "MANUAL",
+      "label": "MANUAL",
+      "prediction": {"mode": "NONE"}
+    }
+  ],
+  "originAliases": {
+    "QUALITY_GATE_1": "QG1",
+    "QUALITY_GATE_2": "QG2",
+    "MONTAGEM_FINAL": "FINAL",
+    "TESTE_A_FRIO": "TESTE_FRIO",
+    "COLD_TEST": "TESTE_FRIO",
+    "TESTE_A_QUENTE": "TESTE_QUENTE",
+    "HOT_TEST": "TESTE_QUENTE",
+    "HOTTEST": "TESTE_QUENTE",
+    "AUDITORIA_DE_PRODUTO": "AUDITORIA",
+    "AUDIT": "AUDITORIA",
+    "POSVENDA": "POS_VENDA",
+    "AFTER_SALES": "POS_VENDA",
+    "CUSTOMER_CARE": "POS_VENDA",
+    "GARANTIA": "POS_VENDA",
+    "DEFAULT": "MANUAL"
+  },
+  "lineExit": {
+    "title": "SAÍDA ESTIMADA DA LINHA",
+    "timerMaxAgeSeconds": 300
+  },
+  "release": {
+    "title": "LIBERAÇÃO PARA SEQUÊNCIA",
+    "targetPosition": 30,
+    "taktSeconds": 150,
+    "holdLocal": "MECANICA/TESTE",
+    "snapshotMaxAgeSeconds": 75
+  },
+  "autoArrival": {
+    "maxMovesPerCycle": 25,
+    "maxPages": 20
+  }
+}

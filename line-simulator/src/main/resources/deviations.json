@@ -1,0 +1,36 @@
+{
+  "$comment": "Desvios fictícios de motores de carro usados pelo simulador. Sem dados de nenhuma empresa.",
+  "origins": {
+    "QG1": [
+      "Torque fora do especificado nos parafusos do mancal",
+      "Rosca danificada no furo do bloco",
+      "Junta do cárter mal posicionada",
+      "Bujão do bloco sem vedante"
+    ],
+    "QG2": [
+      "Folga de válvula fora da tolerância",
+      "Vela de ignição com torque incorreto",
+      "Tampa de válvulas com vedação danificada",
+      "Ruído no comando de válvulas"
+    ],
+    "FINAL": [
+      "Conector do chicote mal encaixado",
+      "Mangueira de arrefecimento sem abraçadeira",
+      "Correia auxiliar desalinhada",
+      "Sensor de rotação sem sinal"
+    ],
+    "TESTE_FRIO": [
+      "Falha na partida no teste a frio",
+      "Vazamento de óleo na junta do cárter",
+      "Compressão baixa no cilindro 3",
+      "Vibração acima do limite no teste a frio"
+    ],
+    "TESTE_QUENTE": [
+      "Pressão de óleo baixa no teste a quente",
+      "Temperatura acima de 105 °C no teste a quente",
+      "Falha de ignição no cilindro 2",
+      "Ruído de batida no virabrequim"
+    ]
+  },
+  "engineTypes": ["1.0 3CIL", "1.0 TURBO", "1.3 FLEX", "1.6 FLEX", "2.0 TURBO", "2.0 HÍBRIDO", "3.0 V6"]
+}
